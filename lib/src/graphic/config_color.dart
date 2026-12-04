@@ -36,8 +36,18 @@ final _androidHexColor = RegExp(
 /// case), so existing configs come out byte for byte the same. Anything else is
 /// converted, and one that cannot be read warns through [configColorArgb] and
 /// becomes black.
-String configColorAndroidHex(String value, String key, Logger logger) {
+///
+/// Pass `report: false` when the same key was already checked elsewhere, so a
+/// typo is warned about once.
+String configColorAndroidHex(
+  String value,
+  String key,
+  Logger logger, {
+  bool report = true,
+}) {
   final trimmed = value.trim();
   if (_androidHexColor.hasMatch(trimmed)) return trimmed.toUpperCase();
-  return SvgColor.fromArgb(configColorArgb(value, key, logger)).androidHex;
+  final argb =
+      report ? configColorArgb(value, key, logger) : SvgColor.parse(value).argb;
+  return SvgColor.fromArgb(argb).androidHex;
 }

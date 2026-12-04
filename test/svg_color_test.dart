@@ -247,6 +247,33 @@ android:
           contains('<color name="ic_launcher_background">#000000</color>'));
     });
 
+    test(
+        'a colour name or rgb() adaptive background is written as hex, not '
+        'read as a file', () {
+      for (final entry
+          in {'red': '#FF0000', 'rgb(0,128,0)': '#008000'}.entries) {
+        final warnings = run('''
+android:
+  icon:
+    legacy: true
+    adaptive:
+      foreground: assets/logo.svg
+      background: "${entry.key}"
+''');
+        expect(
+            colors('values'),
+            contains(
+                '<color name="ic_launcher_background">${entry.value}</color>'));
+        expect(warnings.where((w) => w.contains('not found')), isEmpty);
+        expect(warnings.where((w) => w.contains('is not a colour')), isEmpty);
+        expect(
+            File(p.join(project.path, 'android', 'app', 'src', 'main', 'res',
+                    'mipmap-mdpi', 'ic_launcher.png'))
+                .existsSync(),
+            isTrue);
+      }
+    });
+
     test('a valid hex colour is written unchanged', () {
       final warnings = run('''
 android:

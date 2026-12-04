@@ -9,6 +9,7 @@ library;
 
 import 'package:meta/meta.dart';
 
+import '../graphic/svg_color.dart';
 import '../raster/image_format.dart';
 
 export '../raster/image_format.dart' show ImageFormat;
@@ -239,8 +240,16 @@ class AdaptiveConfig {
   /// effect on a raster foreground source (already PNGs).
   final LayerFormat foregroundFormat;
 
-  bool get backgroundIsColor =>
-      background != null && background!.trimLeft().startsWith('#');
+  /// Whether [background] is a colour rather than a file: a `#` value, or a
+  /// colour name or `rgb()` value the colour parser reads. `none` and
+  /// `transparent` stay a file name, as before.
+  bool get backgroundIsColor {
+    final bg = background;
+    if (bg == null) return false;
+    if (bg.trimLeft().startsWith('#')) return true;
+    final color = SvgColor.parse(bg);
+    return color.recognised && !color.isNone;
+  }
 }
 
 /// How foreground/monochrome art is fit into the 108dp adaptive canvas.

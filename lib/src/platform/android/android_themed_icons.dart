@@ -15,6 +15,7 @@ import 'package:xml/xml.dart';
 import '../../config/config.dart';
 import '../../config/config_loader.dart';
 import '../../geometry/adaptive_geometry.dart';
+import '../../graphic/config_color.dart';
 import '../../graphic/svg_document.dart';
 import '../../io/res_writer.dart';
 import '../../logger.dart';
@@ -74,11 +75,6 @@ class AndroidThemedIcons {
 
   static const _ns = 'http://schemas.android.com/apk/res/android';
 
-  /// A hex colour upper-cased, or null if [v] isn't one: lets the themed
-  /// background fall back through the override chain to the adaptive background.
-  static String? _color(String? v) =>
-      (v != null && v.trim().startsWith('#')) ? v.trim().toUpperCase() : null;
-
   GenerationReport generate() {
     final report = GenerationReport();
     final name = iconConfig.iconName;
@@ -86,11 +82,21 @@ class AndroidThemedIcons {
     // The adaptive background is the fallback; `themed.background` /
     // `background_dark` override it (the dark variant prefers `background_dark`,
     // then `background`). Themed backgrounds are colours, not images.
-    final adaptiveBg = _color(adaptive?.background) ?? '#FFFFFF';
-    final lightBg = _color(themed.background) ?? adaptiveBg;
-    final darkBg = _color(themed.backgroundDark) ??
-        _color(themed.background) ??
-        adaptiveBg;
+    // The adaptive background was already checked (and warned about) by
+    // AndroidIcons, so it is read quietly here.
+    final adaptiveBg = adaptive != null && adaptive!.backgroundIsColor
+        ? configColorAndroidHex(
+            adaptive!.background!, 'android.icon.adaptive.background', logger,
+            report: false)
+        : '#FFFFFF';
+    final lightBg = themed.background != null
+        ? configColorAndroidHex(
+            themed.background!, 'android.icon.themed.background', logger)
+        : adaptiveBg;
+    final darkBg = themed.backgroundDark != null
+        ? configColorAndroidHex(themed.backgroundDark!,
+            'android.icon.themed.background_dark', logger)
+        : lightBg;
 
     final variants = <String>[];
     for (final entry in {'light': themed.light, 'dark': themed.dark}.entries) {

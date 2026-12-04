@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.28.16
+
+### A colour name or `rgb()` as the adaptive icon background works, and themed backgrounds are checked
+
+0.28.15 wrote Android splash and adaptive colours as hex, but two icon paths
+were missed. A colour name or `rgb()` value as the adaptive icon background was
+read as a file name and replaced by white, and themed icon backgrounds were
+still copied into `colors.xml` as typed, so a typo broke the app's build. Both
+now go through the same check, and a mistyped value is reported.
+
 ## 0.28.15
 
 ### A colour name or `rgb()` in the Android config is written as hex

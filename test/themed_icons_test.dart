@@ -213,6 +213,66 @@ flutter_adaptive_studio:
       expect(warn, contains('will FAIL'));
     });
   });
+
+  group('Themed Icon Background Colours', () {
+    List<String> generateWith(String themedYaml,
+        {String adaptiveBg = '#EEEEEE'}) {
+      File(p.join(project.path, 'flutter_adaptive_studio.yaml'))
+          .writeAsStringSync('''
+flutter_adaptive_studio:
+  android:
+    icon:
+      adaptive:
+        foreground: assets/logo.svg
+        background: "$adaptiveBg"
+      themed:
+        light: assets/logo.svg
+        dark: assets/logo_dark.svg
+$themedYaml
+''');
+      final log = _CapturingLogger();
+      AdaptiveStudio(projectRoot: project.path, logger: log).run();
+      return log.warnings.where((w) => w.contains('is not a colour')).toList();
+    }
+
+    String colors() => File(res('values/colors.xml')).readAsStringSync();
+
+    test('a mistyped themed background is reported and written as black', () {
+      final bad = generateWith('''
+        background: "#FFFFGG"
+        background_dark: "#12345"
+''');
+      expect(bad, hasLength(2));
+      expect(bad.first, contains('android.icon.themed.background'));
+      expect(bad.first, contains('#FFFFGG'));
+      expect(bad.last, contains('android.icon.themed.background_dark'));
+      expect(bad.last, contains('#12345'));
+      expect(colors(), contains('name="ic_launcher_light_background">#000000'));
+      expect(colors(), contains('name="ic_launcher_dark_background">#000000'));
+      expect(colors(), isNot(contains('#FFFFGG')));
+      expect(colors(), isNot(contains('#12345<')));
+    });
+
+    test('a themed colour name is written as hex', () {
+      final bad = generateWith('''
+        background: "white"
+        background_dark: "navy"
+''');
+      expect(bad, isEmpty);
+      expect(colors(), contains('name="ic_launcher_light_background">#FFFFFF'));
+      expect(colors(), contains('name="ic_launcher_dark_background">#000080'));
+    });
+
+    test('a mistyped adaptive background is reported once with themed icons on',
+        () {
+      final bad = generateWith('''
+        background_dark: "#0E1A1C"
+''', adaptiveBg: '#gggggg');
+      expect(bad, hasLength(1));
+      expect(bad.single, contains('android.icon.adaptive.background'));
+      expect(colors(), contains('name="ic_launcher_light_background">#000000'));
+    });
+  });
 }
 
 /// Captures `warn()` lines (which the logger sends to stderr) so tests can
