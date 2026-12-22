@@ -18,7 +18,7 @@ import 'package:path/path.dart' as p;
 const _commands = {'init', 'sync', 'generate', 'doctor', 'preview', 'revert'};
 
 /// Keep in sync with `version:` in pubspec.yaml.
-const _version = '0.28.11';
+const _version = '0.28.17';
 
 void main(List<String> args) {
   final parser = ArgParser()
@@ -85,39 +85,46 @@ void main(List<String> args) {
   final flavor = opts['flavor'] as String?;
   logger.info('flutter_adaptive_studio · $command · $projectRoot\n');
 
-  switch (command) {
-    case 'init':
-      final path = Initializer(projectRoot: projectRoot, logger: logger)
-          .run(force: opts['force'] as bool);
-      exit(path == null ? 1 : 0);
-    case 'sync':
-      final added = ConfigSync(
-              projectRoot: projectRoot, configPath: configPath, logger: logger)
-          .run();
-      exit(added < 0 ? 1 : 0);
-    case 'doctor':
-      exit(Doctor(
-                  projectRoot: projectRoot,
-                  configPath: configPath,
-                  flavor: flavor,
-                  logger: logger)
-              .run()
-          ? 0
-          : 1);
-    case 'revert':
-      Reverter(
-              projectRoot: projectRoot,
-              configPath: configPath,
-              flavor: flavor,
-              logger: logger)
-          .run();
-      return;
-    case 'preview':
-      _preview(projectRoot, configPath, logger);
-      return;
-    case 'generate':
-    default:
-      _generate(projectRoot, configPath, flavor, logger);
+  try {
+    switch (command) {
+      case 'init':
+        final path = Initializer(projectRoot: projectRoot, logger: logger)
+            .run(force: opts['force'] as bool);
+        exit(path == null ? 1 : 0);
+      case 'sync':
+        final added = ConfigSync(
+                projectRoot: projectRoot,
+                configPath: configPath,
+                logger: logger)
+            .run();
+        exit(added < 0 ? 1 : 0);
+      case 'doctor':
+        exit(Doctor(
+                    projectRoot: projectRoot,
+                    configPath: configPath,
+                    flavor: flavor,
+                    logger: logger)
+                .run()
+            ? 0
+            : 1);
+      case 'revert':
+        Reverter(
+                projectRoot: projectRoot,
+                configPath: configPath,
+                flavor: flavor,
+                logger: logger)
+            .run();
+        return;
+      case 'preview':
+        _preview(projectRoot, configPath, logger);
+        return;
+      case 'generate':
+      default:
+        _generate(projectRoot, configPath, flavor, logger);
+    }
+  } on ConfigException catch (e) {
+    logger.error(e.message);
+    exit(1);
   }
 }
 

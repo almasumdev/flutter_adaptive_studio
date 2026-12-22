@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.28.17
+
+### Mistakes in the config are reported
+
+A misspelled or misplaced key, or a value the tool could not read, was ignored
+and the default used with nothing said. `generate` and `doctor` now list each
+one with its full path and suggest the closest option. Invalid YAML, a missing
+config file and an unknown flavor print a short message instead of a stack
+trace. `--version` shows the right version again.
+
 ## 0.28.16
 
 ### A colour name or `rgb()` as the adaptive icon background works, and themed backgrounds are checked

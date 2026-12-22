@@ -55,6 +55,8 @@ class Doctor {
 
     logger.info('Config');
     check(config.hasAndroid, 'android section present');
+    // Warnings only: they never change the result.
+    loader.problems(explicitPath: configPath).forEach(logger.warn);
 
     final android = config.android;
     if (android != null) {

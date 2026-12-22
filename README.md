@@ -408,7 +408,7 @@ icons and splash for both platforms from one config.
 | Source art | SVG, measured and mask-fit | PNG, resized | PNG |
 | Adaptive safe-zone fit | Automatic, from the SVG | Manual padding | n/a |
 | Android 12 animated splash | Real `AnimatedVectorDrawable` | n/a | Static image in the animated slot |
-| iOS 18 dark and tinted icons | Yes | No | n/a |
+| iOS 18 dark and tinted icons | Yes | Yes | n/a |
 | In-app Flutter splash | `AdaptiveSplash`, native-matched | No | Native keep-up only |
 | Native file edits | Parsed XML and plist | String replace | String replace |
 | Flavors | One file, deep-merge | Per-flavor config | Per-flavor config |

@@ -46,6 +46,7 @@ class AdaptiveStudio {
     if (flavor != null) logger.info('▸ flavor: $flavor → src/$flavor/res');
 
     final report = GenerationReport();
+    report.warnings.addAll(loader.problems(explicitPath: configPath));
     if (config.hasAndroid) {
       logger.info('▸ Android');
       report.merge(

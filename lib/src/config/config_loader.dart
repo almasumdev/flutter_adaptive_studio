@@ -7,6 +7,8 @@
 ///
 /// Parsing is deliberately tolerant: unknown keys are ignored (so config stays
 /// forward-compatible) and missing optional keys fall back to defaults.
+/// [ConfigLoader.problems] lists the unknown keys and unreadable values, so
+/// callers can warn about them.
 library;
 
 import 'dart:io';
@@ -15,6 +17,7 @@ import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
 import 'config.dart';
+import 'config_check.dart';
 
 /// Thrown only for genuinely malformed config (e.g. wrong shape), never for a
 /// merely-absent optional value.
@@ -69,6 +72,13 @@ class ConfigLoader {
     return out;
   }
 
+  /// One message per unknown key or unreadable value in the config, in the base
+  /// section and in every flavor. Empty if there is nothing to report.
+  List<String> problems({String? explicitPath}) {
+    final raw = _readRawSection(explicitPath);
+    return raw is Map ? checkConfig(raw) : const [];
+  }
+
   /// All flavor names declared in the config (empty if none / no config).
   List<String> flavorNames({String? explicitPath}) {
     final raw = _readRawSection(explicitPath);
@@ -88,23 +98,35 @@ class ConfigLoader {
       if (!file.existsSync()) {
         throw ConfigException('Config file not found: $explicitPath');
       }
-      return _unwrap(loadYaml(file.readAsStringSync()));
+      return _unwrap(_readYaml(file));
     }
 
     final standalone =
         File(p.join(projectRoot, 'flutter_adaptive_studio.yaml'));
     if (standalone.existsSync()) {
-      return _unwrap(loadYaml(standalone.readAsStringSync()));
+      return _unwrap(_readYaml(standalone));
     }
 
     final pubspec = File(p.join(projectRoot, 'pubspec.yaml'));
     if (pubspec.existsSync()) {
-      final doc = loadYaml(pubspec.readAsStringSync());
+      final doc = _readYaml(pubspec);
       if (doc is Map && doc['flutter_adaptive_studio'] != null) {
         return doc['flutter_adaptive_studio'];
       }
     }
     return null;
+  }
+
+  static Object? _readYaml(File file) {
+    try {
+      return loadYaml(file.readAsStringSync());
+    } on YamlException catch (e) {
+      final start = e.span?.start;
+      final at = start == null
+          ? ''
+          : ' at line ${start.line + 1}, column ${start.column + 1}';
+      throw ConfigException('Invalid YAML in ${file.path}$at: ${e.message}');
+    }
   }
 
   /// Unwraps a top-level `flutter_adaptive_studio:` key if the file uses one.

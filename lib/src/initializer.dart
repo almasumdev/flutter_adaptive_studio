@@ -47,7 +47,7 @@ class Initializer {
 # This starter lists EVERY supported option. The few that are uncommented are
 # enough to generate adaptive icons after you drop in a logo; uncomment the
 # rest as you need them. Asset paths are relative to this project's root, and
-# unknown keys are ignored. Then run:
+# unknown keys are reported and ignored. Then run:
 #   dart run flutter_adaptive_studio generate
 # (or, after `dart pub global activate flutter_adaptive_studio`, just `fas generate`)
 
